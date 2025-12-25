@@ -131,7 +131,3 @@ To keep your match database automatically updated with the latest games, you can
 bash
 # This service will run forever in the background, updating data daily
 python dataservice/run_scheduler.py
-
----
-
-Congratulations! You have now fully documented every aspect of your complex and powerfu
