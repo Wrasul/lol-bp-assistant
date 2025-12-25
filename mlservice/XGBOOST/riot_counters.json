@@ -1,0 +1,51 @@
+{
+  "KSante": [
+    "Rumble"
+  ],
+  "Gnar": [
+    "Zaahen"
+  ],
+  "Rumble": [
+    "Ambessa"
+  ],
+  "Ornn": [
+    "Rumble"
+  ],
+  "Renekton": [
+    "Ambessa"
+  ],
+  "Aurora": [
+    "Rumble"
+  ],
+  "Jayce": [
+    "XinZhao",
+    "Aatrox",
+    "Qiyana"
+  ],
+  "Talon": [
+    "Jayce"
+  ],
+  "Viktor": [
+    "Orianna"
+  ],
+  "Syndra": [
+    "Orianna"
+  ],
+  "Azir": [
+    "Orianna"
+  ],
+  "Yunara": [
+    "MissFortune",
+    "Ezreal"
+  ],
+  "Aphelios": [
+    "Yunara",
+    "Varus"
+  ],
+  "Kaisa": [
+    "Yunara"
+  ],
+  "Lulu": [
+    "Neeko"
+  ]
+}

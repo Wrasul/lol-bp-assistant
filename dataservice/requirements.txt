@@ -1,0 +1,5 @@
+# data-service/requirements.txt
+requests
+beautifulsoup4
+pandas
+apscheduler

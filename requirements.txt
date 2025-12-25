@@ -1,0 +1,24 @@
+# requirements.txt
+
+# Core Web Server
+flask
+
+# Data Handling and Numerical Operations
+pandas
+numpy
+
+# Machine Learning - XGBoost Model
+xgboost
+scikit-learn
+
+# Machine Learning - Neural Network Model
+tensorflow
+gensim
+
+# Data Collection & Services
+riotwatcher
+selenium
+webdriver-manager
+requests
+beautifulsoup4
+apscheduler

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI BP Simulator</title>
+    <style>
+        /* General Styling */
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-color: #bb86fc;
+            --blue-team-color: #0d8eff;
+            --red-team-color: #ff4655;
+            --text-color: #e0e0e0;
+            --text-muted-color: #888;
+            --border-color: #333;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* --- MODIFIED: Main layout structure --- */
+        .main-container {
+            display: flex;
+            width: 100%;
+            max-width: 1800px;
+            gap: 15px;
+            flex-grow: 1;
+            min-height: 0;
+        }
+        .team-panel {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 380px; /* Increased width to better fit suggestions */
+            display: flex;
+            flex-direction: column;
+        }
+        .center-panel {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--surface-color);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            min-width: 0;
+        }
+        /* --- End of modifications --- */
+
+        .team-header {
+            font-size: 22px;
+            font-weight: bold;
+            padding-bottom: 10px;
+            margin: 15px 15px 0;
+            border-bottom: 2px solid;
+            text-align: center;
+        }
+        .team-header.blue { color: var(--blue-team-color); border-color: var(--blue-team-color); }
+        .team-header.red { color: var(--red-team-color); border-color: var(--red-team-color); }
+
+        .picks-container, .bans-container { margin: 15px; }
+        .section-title { color: var(--text-muted-color); font-weight: bold; margin-bottom: 10px; text-align: center; }
+
+        .picks-grid { display: flex; flex-direction: column; gap: 10px; }
+        .pick-slot { display: flex; align-items: center; gap: 10px; background-color: var(--bg-color); border-radius: 4px; padding: 5px; height: 50px; }
+        .pick-slot .pick-img { width: 50px; height: 50px; background-color: #2a2a2a; border: 1px solid var(--border-color); }
+        .pick-info { display: flex; flex-direction: column; }
+        .pick-info .hero-name { font-size: 15px; font-weight: bold; }
+        .pick-info .hero-role { font-size: 13px; color: var(--text-muted-color); }
+
+        .bans-grid { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .ban-slot { width: 45px; height: 45px; background-color: #2a2a2a; border: 1px solid var(--border-color); border-radius: 4px; }
+
+        /* --- NEW: Styles for suggestion panels inside team columns --- */
+        .suggestions-panel {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        .suggestions-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 0 15px 15px;
+        }
+        .suggestion-item { padding: 8px; border-bottom: 1px solid var(--border-color); }
+        .suggestion-item:last-child { border-bottom: none; }
+        .sugg-header { font-size: 15px; font-weight: bold; margin-bottom: 4px; }
+        .sugg-header .sugg-role { color: var(--text-muted-color); font-weight: normal; font-size: 0.9em; }
+        .sugg-score { color: var(--primary-color); }
+        .sugg-reason { font-size: 12px; color: #aaa; word-wrap: break-word; }
+        .sugg-reason .core { color: var(--red-team-color); font-weight: bold; }
+        /* --- End of new styles --- */
+
+        /* Center Panel styles */
+        .status-bar { padding: 12px; text-align: center; font-size: 20px; font-weight: bold; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+        .hero-grid-container { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+        .filter-controls { display: flex; gap: 10px; margin-bottom: 15px; align-items: center; }
+        .role-filters { display: flex; gap: 5px; background-color: var(--bg-color); padding: 5px; border-radius: 8px; }
+        .role-filter-btn { background: transparent; border: none; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: background-color 0.2s; }
+        .role-filter-btn svg { width: 26px; height: 26px; fill: var(--text-muted-color); transition: fill 0.2s ease; opacity: 0.6; }
+        .role-filter-btn:hover svg { opacity: 1; }
+        .role-filter-btn.active svg { opacity: 1; fill: var(--primary-color); }
+        #attribute-filter { background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); padding: 8px; border-radius: 4px; font-size: 14px; }
+        #hero-search { flex-grow: 1; padding: 10px; background-color: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 4px; font-size: 16px; }
+        .hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 10px; overflow-y: auto; flex-grow: 1; }
+        .hero-portrait { cursor: pointer; position: relative; text-align: center; }
+        .hero-portrait img { width: 75px; height: 75px; border: 2px solid transparent; transition: all 0.2s ease; }
+        .hero-portrait:hover img { border-color: var(--primary-color); transform: scale(1.05); }
+        .hero-portrait span { font-size: 12px; margin-top: 4px; display: block; }
+        .hero-portrait.taken { cursor: not-allowed; }
+        .hero-portrait.taken img { filter: grayscale(100%); }
+        .hero-portrait.banned::after { content: 'BANNED'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-20deg); color: white; background-color: rgba(255, 0, 0, 0.7); padding: 2px 8px; font-weight: bold; font-size: 12px; border-radius: 4px; }
+        
+        /* --- MODIFIED: Moved reset button to center panel --- */
+        #reset-button-container {
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+        #reset-button {
+            background-color: var(--red-team-color);
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            border-radius: 4px;
+        }
+        #reset-button:hover { background-color: #d83c4a; }
+        /* --- End of modifications --- */
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #777; }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Blue Team Panel -->
+        <div class="team-panel">
+            <div class="team-header blue">BLUE TEAM</div>
+            <div class="picks-container"><div class="section-title">PICKS</div><div id="blue-picks" class="picks-grid"></div></div>
+            <div class="bans-container"><div class="section-title">BANS</div><div id="blue-bans" class="bans-grid"></div></div>
+            <!-- NEW: Blue Suggestions Panel -->
+            <div class="suggestions-panel">
+                <div class="section-title" style="margin-top: 10px;">AI SUGGESTIONS (BLUE)</div>
+                <div id="blue-suggestions" class="suggestions-container"></div>
+            </div>
+        </div>
+
+        <!-- Center Panel -->
+        <div class="center-panel">
+            <div id="status-bar" class="status-bar">Initializing...</div>
+            <div class="hero-grid-container">
+                <div class="filter-controls">
+                    <div id="role-filters" class="role-filters"></div>
+                    <select id="attribute-filter"></select>
+                    <input type="text" id="hero-search" placeholder="Search...">
+                </div>
+                <div id="hero-grid" class="hero-grid"></div>
+            </div>
+            <!-- MODIFIED: Reset button moved here -->
+            <div id="reset-button-container">
+                <button id="reset-button">RESET SIMULATOR</button>
+            </div>
+        </div>
+        
+        <!-- Red Team Panel -->
+        <div class="team-panel">
+            <div class="team-header red">RED TEAM</div>
+            <div class="picks-container"><div class="section-title">PICKS</div><div id="red-picks" class="picks-grid"></div></div>
+            <div class="bans-container"><div class="section-title">BANS</div><div id="red-bans" class="bans-grid"></div></div>
+            <!-- NEW: Red Suggestions Panel -->
+            <div class="suggestions-panel">
+                <div class="section-title" style="margin-top: 10px;">AI SUGGESTIONS (RED)</div>
+                <div id="red-suggestions" class="suggestions-container"></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- Global State ---
+    let ALL_HEROES = [];
+    let CURRENT_STATE = {};
+    let SELECTED_ROLE_FILTER = 'All';
+    let SELECTED_ATTRIBUTE_FILTER = 'All';
+    const API_BASE_URL = window.location.origin;
+
+    const ROLE_DATA = { 'All': { name: 'All', svg: `<svg viewBox="0 0 24 24"><path d="M3,3V21H21V3M8.5,8.5H15.5V15.5H8.5V8.5Z"></path></svg>` }, 'Top': { name: 'Top', svg: `<svg viewBox="0 0 32 32"><path d="M25,3.8H7.2A3.3,3.3,0,0,0,3.8,7.2V25A3.3,3.3,0,0,0,7.2,28.2H25A3.3,3.3,0,0,0,28.2,25V7.2A3.3,3.3,0,0,0,25,3.8Zm-1,21.2a.9.9,0,0,1-.9.9H8.1a.9.9,0,0,1-.9-.9V8.1A.9.9,0,0,1,8.1,7.2h15a.9.9,0,0,1,.9.9Z M12.5,12.5h-1V19.5h1Zm8,0h-1V19.5h1Z"/></svg>` }, 'Jungle': { name: 'Jungle', svg: `<svg viewBox="0 0 32 32"><path d="M22,17.5c-3.6,0-6.5-2.9-6.5-6.5S18.4,4.5,22,4.5s6.5,2.9,6.5,6.5S25.6,17.5,22,17.5z M22,6.5c-2.5,0-4.5,2-4.5,4.5s2,4.5,4.5,4.5s4.5-2,4.5-4.5S24.5,6.5,22,6.5z"/><path d="M10,27.5c-3.6,0-6.5-2.9-6.5-6.5s2.9-6.5,6.5-6.5s6.5,2.9,6.5,6.5S13.6,27.5,10,27.5z M10,16.5c-2.5,0-4.5,2-4.5,4.5s2,4.5,4.5,4.5s4.5-2,4.5-4.5S12.5,16.5,10,16.5z"/></svg>` }, 'Mid': { name: 'Mid', svg: `<svg viewBox="0 0 32 32"><path d="M16.4,28.2H15.6V3.8h.8ZM3.8,16.4v-.8H28.2v.8Z"/></svg>` }, 'ADC': { name: 'ADC', svg: `<svg viewBox="0 0 32 32"><path d="M16,21.2,7.2,12.5h17.7ZM16,24l-1-1-9.7-9.7.7-.7h20l.7.7L17,23Z"/></svg>` }, 'Support': { name: 'Support', svg: `<svg viewBox="0.2 -0.2 31.8 32.2"><path d="M16,28.2a1.1,1.1,0,0,1-1.1-1.1V17.5H4.8a1.1,1.1,0,0,1,0-2.3h10V4.8a1.1,1.1,0,0,1,2.3,0v10.5H27.2a1.1,1.1,0,0,1,0,2.3H17.2v9.5A1.1,1.1,0,0,1,16,28.2Z"/></svg>` } };
+
+    // --- MODIFIED: Updated DOM elements object ---
+    const dom = {
+        heroGrid: document.getElementById('hero-grid'),
+        heroSearch: document.getElementById('hero-search'),
+        statusBar: document.getElementById('status-bar'),
+        bluePicks: document.getElementById('blue-picks'),
+        blueBans: document.getElementById('blue-bans'),
+        redPicks: document.getElementById('red-picks'),
+        redBans: document.getElementById('red-bans'),
+        resetButton: document.getElementById('reset-button'),
+        roleFilters: document.getElementById('role-filters'),
+        attributeFilter: document.getElementById('attribute-filter'),
+        blueSuggestions: document.getElementById('blue-suggestions'),
+        redSuggestions: document.getElementById('red-suggestions'),
+    };
+
+    // --- API & Actions ---
+    async function fetchData() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/all_data`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            const data = await response.json();
+            if (ALL_HEROES.length === 0) {
+                ALL_HEROES = data.heroes.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'));
+                createRoleFilters();
+                createAttributeFilters();
+            }
+            CURRENT_STATE = data;
+            renderAll();
+        } catch (error) {
+            console.error("Failed to fetch data:", error);
+            dom.statusBar.textContent = "Error connecting to backend.";
+        }
+    }
+
+    async function postAction(heroName) {
+        if (CURRENT_STATE.current_action.action === 'end') return;
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/action`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ hero_name: heroName }),
+            });
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || 'Action failed');
+            }
+            await fetchData();
+        } catch (error) {
+            alert(`Error: ${error.message}`);
+        }
+    }
+
+    async function resetSimulator() {
+        if (!confirm("Are you sure you want to reset the simulator?")) return;
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/reset`, { method: 'POST' });
+            if (!response.ok) throw new Error('Reset failed');
+            await fetchData();
+        } catch (error) {
+            alert(`Error: ${error.message}`);
+        }
+    }
+
+    // --- Rendering ---
+    function renderAll() {
+        renderHeroGrid();
+        renderPicksAndBans();
+        renderSuggestions(); // Function is now modified
+        renderStatus();
+    }
+    
+    function getHeroImageURL(heroKey) { return `https://game.gtimg.cn/images/lol/act/img/champion/${heroKey}.png`; }
+
+    function createRoleFilters() {
+        dom.roleFilters.innerHTML = '';
+        Object.entries(ROLE_DATA).forEach(([role, data]) => {
+            const button = document.createElement('button');
+            button.className = 'role-filter-btn';
+            button.innerHTML = data.svg;
+            button.title = data.name;
+            if (role === SELECTED_ROLE_FILTER) button.classList.add('active');
+            button.addEventListener('click', () => {
+                SELECTED_ROLE_FILTER = role;
+                document.querySelectorAll('.role-filter-btn').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                renderHeroGrid();
+            });
+            dom.roleFilters.appendChild(button);
+        });
+    }
+
+    function createAttributeFilters() {
+        const attributes = new Set(['All']);
+        ALL_HEROES.forEach(hero => {
+            if (hero.attributes) {
+                hero.attributes.laning.forEach(attr => attributes.add(attr));
+                hero.attributes.mid_late.forEach(attr => attributes.add(attr));
+            }
+        });
+        dom.attributeFilter.innerHTML = '';
+        attributes.forEach(attr => {
+            const option = document.createElement('option');
+            option.value = attr;
+            option.textContent = attr;
+            dom.attributeFilter.appendChild(option);
+        });
+        dom.attributeFilter.addEventListener('change', (e) => {
+            SELECTED_ATTRIBUTE_FILTER = e.target.value;
+            renderHeroGrid();
+        });
+    }
+
+    function renderHeroGrid() {
+        const taken = new Set([...CURRENT_STATE.bp_state.blue.bans, ...CURRENT_STATE.bp_state.red.bans, ...CURRENT_STATE.bp_state.blue.picks.map(p => p.name), ...CURRENT_STATE.bp_state.red.picks.map(p => p.name)]);
+        const banned = new Set([...CURRENT_STATE.bp_state.blue.bans, ...CURRENT_STATE.bp_state.red.bans]);
+        const query = dom.heroSearch.value.toLowerCase();
+        dom.heroGrid.innerHTML = '';
+        ALL_HEROES
+            .filter(h => SELECTED_ROLE_FILTER === 'All' || (h.roles && h.roles.includes(ROLE_DATA[SELECTED_ROLE_FILTER].name)))
+            .filter(h => SELECTED_ATTRIBUTE_FILTER === 'All' || (h.attributes && (h.attributes.laning.includes(SELECTED_ATTRIBUTE_FILTER) || h.attributes.mid_late.includes(SELECTED_ATTRIBUTE_FILTER))))
+            .filter(h => h.name.toLowerCase().includes(query) || h.key.toLowerCase().includes(query))
+            .forEach(h => {
+                const isTaken = taken.has(h.name);
+                const isBanned = banned.has(h.name);
+                const p = document.createElement('div');
+                p.className = 'hero-portrait';
+                if (isTaken) p.classList.add('taken');
+                if (isBanned) p.classList.add('banned');
+                p.innerHTML = `<img src="${getHeroImageURL(h.key)}" alt="${h.name}"><span>${h.name}</span>`;
+                if (!isTaken) p.addEventListener('click', () => postAction(h.name));
+                dom.heroGrid.appendChild(p);
+            });
+    }
+
+    // --- MODIFIED: renderSuggestions now populates both team panels ---
+    function renderSuggestions() {
+        const renderToPanel = (container, suggestions) => {
+            container.innerHTML = '';
+            if (!suggestions || suggestions.length === 0) {
+                container.innerHTML = '<div style="padding: 15px; color: var(--text-muted-color); text-align: center;">No suggestions.</div>';
+                return;
+            }
+            suggestions.slice(0, 15).forEach(sugg => {
+                const item = document.createElement('div');
+                item.className = 'suggestion-item';
+                const reasonHtml = sugg.reason.replace(/!!([^!]+)!!/g, '<span class="core">$1</span>');
+                item.innerHTML = `
+                    <div class="sugg-header">${sugg.name} <span class="sugg-role">(${sugg.role})</span></div>
+                    <div>Score: <span class="sugg-score">${sugg.score.toFixed(0)}</span></div>
+                    <div class="sugg-reason">${reasonHtml}</div>`;
+                container.appendChild(item);
+            });
+        };
+        
+        if (CURRENT_STATE.suggestions) {
+            renderToPanel(dom.blueSuggestions, CURRENT_STATE.suggestions.blue);
+            renderToPanel(dom.redSuggestions, CURRENT_STATE.suggestions.red);
+        }
+    }
+
+    function renderPicksAndBans() {
+        const getHero = (name) => ALL_HEROES.find(h => h.name === name) || { name: '?', key: '?' };
+        const renderPicks = (container, picks) => {
+            container.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const pick = picks[i];
+                const slot = document.createElement('div');
+                slot.className = 'pick-slot';
+                if (pick) {
+                    const hero = getHero(pick.name);
+                    slot.innerHTML = `<img class="pick-img" src="${getHeroImageURL(hero.key)}" alt="${hero.name}"><div class="pick-info"><span class="hero-name">${hero.name}</span><span class="hero-role">${pick.role}</span></div>`;
+                } else {
+                    slot.innerHTML = `<div class="pick-img"></div>`;
+                }
+                container.appendChild(slot);
+            }
+        };
+        const renderBans = (container, bans) => {
+            container.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const banName = bans[i];
+                const slot = document.createElement('div');
+                slot.className = 'ban-slot';
+                if (banName) {
+                    const hero = getHero(banName);
+                    slot.innerHTML = `<img src="${getHeroImageURL(hero.key)}" style="width:100%; height:100%;" alt="${banName}">`;
+                }
+                container.appendChild(slot);
+            }
+        };
+        renderPicks(dom.bluePicks, CURRENT_STATE.bp_state.blue.picks);
+        renderBans(dom.blueBans, CURRENT_STATE.bp_state.blue.bans);
+        renderPicks(dom.redPicks, CURRENT_STATE.bp_state.red.picks);
+        renderBans(dom.redBans, CURRENT_STATE.bp_state.red.bans);
+    }
+
+    function renderStatus() {
+        const { team, action, num } = CURRENT_STATE.current_action;
+        if (team === 'end') {
+            dom.statusBar.textContent = '🎉 BP Phase Complete! 🎉';
+            dom.statusBar.style.color = 'var(--primary-color)';
+            return;
+        }
+        const teamName = team.charAt(0).toUpperCase() + team.slice(1);
+        const actionName = action.charAt(0).toUpperCase() + action.slice(1);
+        dom.statusBar.textContent = `Turn: ${teamName} Team - ${actionName} #${num}`;
+        dom.statusBar.style.color = team === 'blue' ? 'var(--blue-team-color)' : 'var(--red-team-color)';
+    }
+
+    <!-- Hidden div to pass data from Flask to JavaScript -->
+    <div id="flask-data" style="display: none;"
+         data-hero-data='{{ hero_data | tojson | safe }}'
+         data-alias-map='{{ alias_map | tojson | safe }}'>
+    </div>
+
+    // --- Event Listeners & Initial Load ---
+    dom.heroSearch.addEventListener('input', renderHeroGrid);
+    dom.resetButton.addEventListener('click', resetSimulator);
+    document.addEventListener('DOMContentLoaded', fetchData);
+</script>
+</body>
+</html>

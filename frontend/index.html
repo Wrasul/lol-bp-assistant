@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>LOL BP AI-Powered Draft Analyzer</title>
+    <!-- Link to the external stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>LOL BP 模拟器 & AI 决策分析</h1>
+        <div class="main-content">
+            <!-- Central Drafting Panel -->
+            <div class="bp-panel">
+                <div class="team-section blue-team">
+                    <div class="bans-header">蓝方 BAN</div>
+                    <div class="bans-champions" id="blue-bans-display"></div>
+                    <div class="picks-champions" id="blue-picks-display"></div>
+                </div>
+
+                <div class="center-column">
+                    <div class="turn-indicator">当前回合: <span></span></div>
+                    <div class="win-prediction">
+                        <h3>最终胜率预测</h3>
+                        <div id="win-prediction-display">-- / --</div>
+                    </div>
+                </div>
+
+                <div class="team-section red-team">
+                    <div class="bans-header">红方 BAN</div>
+                    <div class="bans-champions" id="red-bans-display"></div>
+                    <div class="picks-champions" id="red-picks-display"></div>
+                </div>
+            </div>
+
+            <!-- Side Recommendation Panel -->
+            <div class="recommend-panel">
+                <h2>AI 智能推荐</h2>
+                <div id="recommendation-list"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Champion Pool -->
+        <div class="hero-pool-container">
+            <div class="search-box">
+                <input type="text" id="hero-search" placeholder="搜索英雄 (e.g., ez, 探险家, yx)">
+            </div>
+            <div id="hero-pool" class="hero-pool">
+                <!-- Champions will be dynamically inserted here by script.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden div to pass data from Flask to JavaScript -->
+    <div id="flask-data" style="display: none;"
+         data-hero-data='{{ hero_data | tojson | safe }}'
+         data-alias-map='{{ alias_map | tojson | safe }}'>
+    </div>
+
+    <!-- Link to the external JavaScript file -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

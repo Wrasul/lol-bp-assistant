@@ -1,0 +1,45 @@
+/* frontend/static/style.css */
+body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #010a13;
+    color: #cdd;
+    margin: 0;
+    padding: 20px;
+}
+.container { max-width: 1800px; margin: 0 auto; }
+h1, h2, h3 { color: #f0e6d2; text-align: center; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-top: 0; }
+.main-content { display: flex; gap: 20px; justify-content: center; align-items: flex-start; }
+.bp-panel { flex-grow: 1; display: flex; justify-content: center; background-color: #0a1118; border: 1px solid #252c32; padding: 10px; border-radius: 3px; }
+.team-section { display: flex; flex-direction: column; align-items: center; }
+.blue-team { align-items: flex-start; }
+.red-team { align-items: flex-end; }
+.bans-header { font-weight: bold; font-size: 1.1em; margin-bottom: 10px; }
+.blue-team .bans-header { color: #59a6ff; }
+.red-team .bans-header { color: #ff5959; }
+.bans-champions { display: flex; gap: 5px; margin-bottom: 20px; }
+.picks-champions { display: flex; flex-direction: column; gap: 5px; }
+.champion-placeholder { border: 1px solid #4a5568; background-color: #111a21; display: flex; align-items: center; justify-content: center; color: #4a5568; }
+.bans-champions .champion-placeholder { width: 52px; height: 52px; }
+.picks-champions .champion-placeholder { width: 104px; height: 104px; }
+.champion-icon { border: 2px solid #c89b3c; box-sizing: border-box; }
+.bans-champions .champion-icon { width: 54px; height: 54px; }
+.picks-champions .champion-icon { width: 106px; height: 106px; }
+.champion-icon.banned { filter: grayscale(1) brightness(0.4); border-color: #444; }
+.center-column { display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 0 40px; }
+.turn-indicator { font-size: 1.3em; color: #f0e6d2; }
+.turn-indicator span { font-weight: bold; }
+.win-prediction { text-align: center; }
+#win-prediction-display { font-size: 2em; font-weight: bold; }
+.recommend-panel { width: 280px; flex-shrink: 0; background-color: #111a21; padding: 20px; border-radius: 3px; border: 1px solid #252c32; }
+#recommendation-list { list-style: none; padding: 0; }
+.recommend-item { display: flex; align-items: center; background-color: #0a1118; margin-bottom: 5px; padding: 5px; border-radius: 3px; border-left: 3px solid #0a1118; }
+.recommend-item img { width: 40px; height: 40px; margin-right: 10px; }
+.recommend-item .name { font-weight: bold; color: #e5e5e5; }
+.recommend-item .score { margin-left: auto; font-size: 0.9em; color: #a0aec0; }
+.hero-pool-container { background-color: #111a21; padding: 20px; margin-top: 20px; border-radius: 3px; border: 1px solid #252c32; }
+.search-box { margin-bottom: 15px; }
+#hero-search { width: 100%; box-sizing: border-box; padding: 10px; background-color: #0a1118; border: 1px solid #4a5568; color: #cdd; border-radius: 3px; font-size: 1em; }
+.hero-pool { display: flex; flex-wrap: wrap; gap: 5px; max-height: 350px; overflow-y: auto; }
+.hero-pool .champion-icon { width: 64px; height: 64px; cursor: pointer; transition: transform 0.1s linear, border-color 0.1s linear; }
+.hero-pool .champion-icon:hover { border-color: #fff; transform: scale(1.1); z-index: 10; }
+.hero-pool .champion-icon.unavailable { display: none; }
